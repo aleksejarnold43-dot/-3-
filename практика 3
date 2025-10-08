@@ -1,0 +1,169 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+
+namespace Practice3_Var1
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            // === 1. ArrayList ===
+            ArrayList arrayList = new ArrayList();
+            Random rand = new Random();
+
+            // a) 5 случайных чисел
+            for (int i = 0; i < 5; i++)
+                arrayList.Add(rand.Next(1, 100));
+
+            // b) Добавить строку
+            arrayList.Add("Hello");
+
+            // c) Удалить заданный элемент (например, второй)
+            if (arrayList.Count > 1)
+                arrayList.RemoveAt(1);
+
+            // d) Вывести количество и коллекцию
+            Console.WriteLine("ArrayList count: " + arrayList.Count);
+            Console.Write("ArrayList: ");
+            foreach (var item in arrayList)
+                Console.Write(item + " ");
+            Console.WriteLine();
+
+            // e) Поиск заданного значения (например, 50)
+            object searchValue = 50;
+            Console.WriteLine($"Contains {searchValue}: {arrayList.Contains(searchValue)}");
+
+            // === 2. Обобщённые коллекции ===
+            // Первая коллекция — Stack<char>
+            Stack<char> stack = new Stack<char>();
+            stack.Push('A');
+            stack.Push('B');
+            stack.Push('C');
+            stack.Push('D');
+            stack.Push('E');
+
+            // a) Вывести коллекцию
+            Console.WriteLine("\nStack<char>:");
+            foreach (var c in stack)
+                Console.Write(c + " ");
+            Console.WriteLine();
+
+            // b) Удалить n элементов (например, 2)
+            stack.Pop();
+            stack.Pop();
+
+            // c) Добавить другие элементы разными способами
+            stack.Push('X');
+            stack.Push('Y');
+
+            // d) Создать вторую коллекцию List<char> и заполнить её из Stack<char>
+            List<char> list = new List<char>(stack);
+
+            // e) Вывести вторую коллекцию
+            Console.WriteLine("\nList<char> (из Stack<char>):");
+            foreach (var c in list)
+                Console.Write(c + " ");
+            Console.WriteLine();
+
+            // f) Поиск значения во второй коллекции (например, 'B')
+            char searchChar = 'B';
+            Console.WriteLine($"List содержит '{searchChar}': {list.Contains(searchChar)}");
+
+            // === 3. Пользовательский тип данных ===
+            // Используем класс из ЛР1 (пример Person)
+            Stack<Person> personStack = new Stack<Person>();
+            personStack.Push(new Person("Alex", 20));
+            personStack.Push(new Person("Bob", 25));
+            personStack.Push(new Person("Cathy", 22));
+
+            Console.WriteLine("\nStack<Person>:");
+            foreach (var p in personStack)
+                Console.WriteLine(p);
+
+            // Удаляем 1 элемент
+            personStack.Pop();
+            // Добавляем ещё
+            personStack.Push(new Person("Dina", 23));
+
+            // Создаём вторую коллекцию List<Person>
+            List<Person> personList = new List<Person>(personStack);
+
+            Console.WriteLine("\nList<Person> (из Stack<Person>):");
+            foreach (var p in personList)
+                Console.WriteLine(p);
+
+            // Поиск по значению
+            var searchPerson = new Person("Bob", 25);
+            Console.WriteLine("Содержит Bob 25: " + personList.Contains(searchPerson, new PersonComparer()));
+
+            // Демонстрация Clone
+            var cloned = (Person)personList[0].Clone();
+            Console.WriteLine("\nКлон первого элемента: " + cloned);
+
+            // === 4. ObservableCollection ===
+            ObservableCollection<Person> observable = new ObservableCollection<Person>();
+            observable.CollectionChanged += Observable_CollectionChanged;
+
+            observable.Add(new Person("Eve", 30));
+            observable.Add(new Person("Mike", 28));
+            observable.RemoveAt(0);
+        }
+
+        static void Observable_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+        {
+            Console.WriteLine($"ObservableCollection изменена: {e.Action}");
+        }
+    }
+
+    // Пользовательский тип данных
+    public class Person : IComparable<Person>, ICloneable
+    {
+        public string Name { get; set; }
+        public int Age { get; set; }
+
+        public Person(string name, int age)
+        {
+            Name = name;
+            Age = age;
+        }
+
+        public int CompareTo(Person other)
+        {
+            if (other == null) return 1;
+            return Age.CompareTo(other.Age);
+        }
+
+        public object Clone()
+        {
+            return new Person(Name, Age);
+        }
+
+        public override bool Equals(object obj)
+        {
+            if (obj is Person p)
+                return Name == p.Name && Age == p.Age;
+            return false;
+        }
+
+        public override int GetHashCode() => HashCode.Combine(Name, Age);
+
+        public override string ToString() => $"{Name} ({Age})";
+    }
+
+    // Сравнитель для поиска в коллекции
+    public class PersonComparer : IEqualityComparer<Person>
+    {
+        public bool Equals(Person x, Person y)
+        {
+            if (x == null || y == null) return false;
+            return x.Name == y.Name && x.Age == y.Age;
+        }
+
+        public int GetHashCode(Person obj)
+        {
+            return obj.GetHashCode();
+        }
+    }
+}
